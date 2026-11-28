@@ -265,7 +265,7 @@ demo-gifs:
 # and the dev realm (make demo-down does it first too). make
 # demo-share-test runs the whole share path against a stand-in tunnel
 # (https://stand-in.spillway.example, resolves nowhere) with throwaway
-# passwords, checks every setting (s1-s13), then stops it: no tunnel, no
+# passwords, checks every setting (s1-s14), then stops it: no tunnel, no
 # Cloudflare, no .env.demo. About 2 minutes (deploy/demo/share.sh).
 demo-share:
 	@deploy/demo/share.sh start

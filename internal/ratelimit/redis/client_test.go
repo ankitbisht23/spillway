@@ -570,6 +570,9 @@ func TestClientBreaker(t *testing.T) {
 	}
 	mode.Store(drop)
 	sent = f.count("evalsha")
+	// Sampled before the third broken call opens the breaker, whose slot
+	// map reload runs in the background and may reach the node at once.
+	slotLoads := f.count("cluster")
 	for i := range 3 {
 		if _, err := callFake(t, c); !isKind(err, KindConn) || errors.Is(err, errBreakerOpen) {
 			t.Fatalf("broken connection %d: %v, want a conn error from the node", i+1, err)
@@ -580,7 +583,6 @@ func TestClientBreaker(t *testing.T) {
 	if n := f.count("evalsha") - sent; n != 3 {
 		t.Errorf("drop: script sent %d times, want 3", n)
 	}
-	slotLoads := f.count("cluster")
 	mustOpen("after 3 broken connections")
 	for deadline := time.Now().Add(5 * time.Second); f.count("cluster") == slotLoads; time.Sleep(10 * time.Millisecond) {
 		if time.Now().After(deadline) {

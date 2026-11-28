@@ -233,7 +233,7 @@ To let someone use the demo from their own browser, publish it through one Cloud
    TUNNEL=named make demo-share   # or: your named tunnel at DEMO_PUBLIC_URL
    ```
 
-3. Send the URL. Visitors log in as `test-viewer` (dev password as above) and use the Playground: D1–D3 and their own traffic, server-side and capped. The Demo dashboard is at `<url>/grafana/` without a login. You log in through the **public URL** as `test-admin` with your `DEMO_ADMIN_PASSWORD`. While the share runs, localhost logins fail, every other test user is disabled, and the realm's dev client secrets are replaced.
+3. Send the URL once the script prints `shared at`. Until then the link answers 502: the proxy stays stopped until the realm is hardened (ADR-0109). Visitors log in as `test-viewer` (dev password as above) and use the Playground: D1–D3 and their own traffic, server-side and capped. The Demo dashboard is at `<url>/grafana/` without a login. You log in through the **public URL** as `test-admin` with your `DEMO_ADMIN_PASSWORD`. While the share runs, localhost logins fail, every other test user is disabled, and the realm's dev client secrets are replaced.
 4. During a share, the faults and `make demo-d1` … `make demo-d7` keep working. `make demo` and `make demo-reset` refuse to run.
 5. Stop it:
 

@@ -129,7 +129,13 @@ func (g *Generator) RunStats(ctx context.Context) (Result, *Stats) {
 	var sent, dropped int64
 	stopped := false
 	for i := int64(0); ; i++ {
-		due := start.Add(time.Duration(i) * per / time.Duration(g.Rate))
+		if stopped {
+			// Count the rest as dropped without walking them: a long
+			// schedule (cmd/demo-traffic's base load) has ~1e11 left.
+			dropped += g.unsent(i, start, from, end, per)
+			break
+		}
+		due := start.Add(dueOffset(i, per, g.Rate))
 		if !due.Before(end) {
 			break
 		}
@@ -143,10 +149,8 @@ func (g *Generator) RunStats(ctx context.Context) (Result, *Stats) {
 		settled := g.Slot > 0 && due.Sub(from.Add(time.Duration(slot)*g.Slot)) >= g.Settle
 		measured := !due.Before(from)
 		send := false
-		if !stopped {
-			g.Clock.SleepUntil(ctx, due)
-			stopped = ctx.Err() != nil || !g.Clock.Now().Before(end)
-		}
+		g.Clock.SleepUntil(ctx, due)
+		stopped = ctx.Err() != nil || !g.Clock.Now().Before(end)
 		if !stopped {
 			select {
 			case inFlight <- struct{}{}:
@@ -222,6 +226,44 @@ func (g *Generator) RunStats(ctx context.Context) (Result, *Stats) {
 		Slots:  slots,
 		Pooled: pooled,
 	}, s
+}
+
+// dueOffset is i·per/rate (floored) without overflowing for a large i.
+func dueOffset(i int64, per time.Duration, rate int) time.Duration {
+	r := int64(rate)
+	return time.Duration(i/r)*per + time.Duration(i%r)*per/time.Duration(r)
+}
+
+// firstDue is the index of the first request due at or after start+d
+// (d >= 0): ceil(d·rate/per), without overflowing for a long d.
+func firstDue(d, per time.Duration, rate int) int64 {
+	r := int64(rate)
+	q, rem := int64(d/per), int64(d%per)
+	return q*r + (rem*r+int64(per)-1)/int64(per)
+}
+
+// unsent counts the measured requests from index i on that the schedule
+// would have sent (in the on slots only, when toggled): the ones a stopped
+// run drops.
+func (g *Generator) unsent(i int64, start, from, end time.Time, per time.Duration) int64 {
+	count := func(lo, hi time.Time) int64 {
+		if !hi.After(lo) {
+			return 0
+		}
+		return max(0, firstDue(hi.Sub(start), per, g.Rate)-max(i, firstDue(lo.Sub(start), per, g.Rate)))
+	}
+	if !g.Toggle {
+		return count(from, end)
+	}
+	var n int64
+	for k := time.Duration(1); from.Add(k * g.Slot).Before(end); k += 2 {
+		lo, hi := from.Add(k*g.Slot), from.Add((k+1)*g.Slot)
+		if hi.After(end) {
+			hi = end
+		}
+		n += count(lo, hi)
+	}
+	return n
 }
 
 // MaxLatency is the top of the latency histogram; a longer latency is

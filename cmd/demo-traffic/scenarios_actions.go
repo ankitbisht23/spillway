@@ -581,20 +581,7 @@ func scenarioD5() *scenario {
 				lat = append(lat, fmt.Sprintf("%s %s → %s", route, ms(m0), ms(m1)))
 			}
 			r.judge("d5.4", "within one budget, client side: median latency", okLat, "each route's median in the cut ≤ its median before + 10 ms", "%s", strings.Join(lat, ", "))
-			okBud := len(s0) == len(r.e.gws) && len(s1) == len(r.e.gws)
-			var bud []string
-			script := 0.0
-			for i, g := range r.e.gws {
-				if !okBud || !s0[i].ok || !s1[i].ok {
-					okBud = false
-					continue
-				}
-				n := s1[i].sum("gw_ratelimit_check_duration_seconds_count", "backend", "redis") - s0[i].sum("gw_ratelimit_check_duration_seconds_count", "backend", "redis")
-				f := s1[i].sum("gw_ratelimit_check_duration_seconds_bucket", "backend", "redis", "le", "0.01") - s0[i].sum("gw_ratelimit_check_duration_seconds_bucket", "backend", "redis", "le", "0.01")
-				okBud = okBud && n > 0 && f/n >= 0.99
-				bud = append(bud, fmt.Sprintf("%s %.0f of %.0f (%s)", g.name, f, n, pct(f/max(n, 1))))
-				script += s1[i].sum("gw_redis_errors_total", "kind", "script") - s0[i].sum("gw_redis_errors_total", "kind", "script")
-			}
+			readOK, okBud, bud, script := redisBudget(r.e.gws, s0, s1)
 			r.judge("d5.5", "within one budget, gateway side: Redis checks ≤ 10 ms", okBud, "≥ 99% of each replica's Redis checks in le=\"0.01\"", "%s", strings.Join(bud, ", "))
 			kinds := map[string]int{}
 			for _, x := range within(r.answersOf(c, ""), a, b) {
@@ -604,7 +591,7 @@ func scenarioD5() *scenario {
 					}
 				}
 			}
-			okKinds := len(kinds) > 0 && okBud
+			okKinds := len(kinds) > 0 && readOK
 			for k := range kinds {
 				okKinds = okKinds && (k == "timeout" || k == "conn")
 			}
@@ -616,6 +603,30 @@ func scenarioD5() *scenario {
 			judgeSent(r, "d5.8")
 		},
 	}
+}
+
+// redisBudget reads D5's gateway-side numbers from each replica's scrapes
+// at the start (s0) and end (s1) of the cut: readOK when every replica's
+// two scrapes were read; okBud when also ≥ 99% of each replica's Redis
+// checks took ≤ 10 ms (d5.5); one line per replica; and the growth of
+// gw_redis_errors_total{kind="script"} over every replica read (d5.6).
+// A replica under budget does not hide the later replicas' numbers.
+func redisBudget(gws []gateway, s0, s1 []scrape) (readOK, okBud bool, lines []string, script float64) {
+	all := len(s0) == len(gws) && len(s1) == len(gws)
+	readOK, okBud = all, true
+	for i, g := range gws {
+		if !all || !s0[i].ok || !s1[i].ok {
+			readOK = false
+			lines = append(lines, g.name+" not read")
+			continue
+		}
+		n := s1[i].sum("gw_ratelimit_check_duration_seconds_count", "backend", "redis") - s0[i].sum("gw_ratelimit_check_duration_seconds_count", "backend", "redis")
+		f := s1[i].sum("gw_ratelimit_check_duration_seconds_bucket", "backend", "redis", "le", "0.01") - s0[i].sum("gw_ratelimit_check_duration_seconds_bucket", "backend", "redis", "le", "0.01")
+		okBud = okBud && n > 0 && f/n >= 0.99
+		lines = append(lines, fmt.Sprintf("%s %.0f of %.0f (%s)", g.name, f, n, pct(f/max(n, 1))))
+		script += s1[i].sum("gw_redis_errors_total", "kind", "script") - s0[i].sum("gw_redis_errors_total", "kind", "script")
+	}
+	return readOK, okBud && readOK, lines, script
 }
 
 // answersOfReplica returns the answers of consumer's stream on route that

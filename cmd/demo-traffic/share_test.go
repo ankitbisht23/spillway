@@ -164,3 +164,32 @@ func TestShareConfigWritesSecrets(t *testing.T) {
 		t.Error("writing into a missing directory: no error")
 	}
 }
+
+// TestShareCheckS14: s14 passes only when nothing answers through the
+// proxy, and fails when the proxy answers, as it did before ADR-0109,
+// whatever the answer; no token reaches the output.
+func TestShareCheckS14(t *testing.T) {
+	const token = "fake-token-the-test-looks-for" //nolint:gosec // G101: a fake token the test looks for in output
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"access_token":"` + token + `"}`))
+	}))
+	defer up.Close()
+	down := httptest.NewServer(http.NotFoundHandler())
+	downURL := down.URL
+	down.Close()
+	for _, c := range []struct {
+		proxy string
+		code  int
+		want  string
+	}{
+		{downURL, 0, "share-check: s14 PASS: before the realm is hardened, through the proxy from the tunnel container: spillway-ci's dev-secret grant no answer, /api/ui-config status 0"},
+		{up.URL, 1, "share-check: s14 FAIL: before the realm is hardened, through the proxy from the tunnel container: spillway-ci's dev-secret grant status 200 (token issued: true), /api/ui-config status 200"},
+	} {
+		var out, errOut bytes.Buffer
+		code := run(t.Context(), []string{"share-check", "--url", "https://stand-in.spillway.example", "--only", "s14", "--proxy", c.proxy, "--timeout", "2s"}, env(nil), &out, &errOut)
+		if code != c.code || !strings.Contains(out.String(), c.want) || strings.Contains(out.String(), token) {
+			t.Errorf("proxy %s: exit %d (want %d), output %q, stderr %q", c.proxy, code, c.code, out.String(), errOut.String())
+		}
+	}
+}
