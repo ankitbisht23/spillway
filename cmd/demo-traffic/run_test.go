@@ -631,3 +631,39 @@ func TestKeyring(t *testing.T) {
 		t.Errorf("due %v", d)
 	}
 }
+
+// redisScrape is one replica's scrape with n Redis checks, fast of them
+// ≤ 10 ms, and script Redis errors.
+func redisScrape(n, fast, script float64) scrape {
+	return scrape{ok: true, samples: []sample{
+		{name: "gw_ratelimit_check_duration_seconds_count", labels: map[string]string{"backend": "redis"}, v: n},
+		{name: "gw_ratelimit_check_duration_seconds_bucket", labels: map[string]string{"backend": "redis", "le": "0.01"}, v: fast},
+		{name: "gw_redis_errors_total", labels: map[string]string{"kind": "script"}, v: script},
+	}}
+}
+
+// TestRedisBudget: a replica under d5.5's budget fails d5.5 only: the
+// later replicas' lines and script errors still count, and d5.6 reads
+// readOK, which only an unread scrape clears.
+func TestRedisBudget(t *testing.T) {
+	gws := []gateway{{name: "gw-1"}, {name: "gw-2"}, {name: "gw-3"}}
+	zero := redisScrape(0, 0, 0)
+	s0 := []scrape{zero, zero, zero}
+	s1 := []scrape{redisScrape(100, 50, 0), redisScrape(100, 100, 0), redisScrape(100, 100, 2)}
+	readOK, okBud, lines, script := redisBudget(gws, s0, s1)
+	if !readOK || okBud || len(lines) != 3 || script != 2 {
+		t.Errorf("under budget: readOK %v, okBud %v, lines %q, script %v; want true, false, 3 lines, 2", readOK, okBud, lines, script)
+	}
+	s1[0] = redisScrape(100, 99, 0)
+	if readOK, okBud, _, script = redisBudget(gws, s0, s1); !readOK || !okBud || script != 2 {
+		t.Errorf("within budget: readOK %v, okBud %v, script %v", readOK, okBud, script)
+	}
+	s1[1].ok = false
+	readOK, okBud, lines, _ = redisBudget(gws, s0, s1)
+	if readOK || okBud || len(lines) != 3 || lines[1] != "gw-2 not read" {
+		t.Errorf("unread: readOK %v, okBud %v, lines %q", readOK, okBud, lines)
+	}
+	if readOK, okBud, lines, _ = redisBudget(gws, s0[:2], s1); readOK || okBud || len(lines) != 3 {
+		t.Errorf("missing scrapes: readOK %v, okBud %v, lines %q", readOK, okBud, lines)
+	}
+}
