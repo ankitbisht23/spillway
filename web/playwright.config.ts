@@ -13,7 +13,9 @@ export default defineConfig({
   // make verify-m6's exit flow needs its managed gateways and probe; it
   // runs with playwright.m6.config.ts only. The Playground's flows need the
   // demo stack: make test-e2e-demo runs them with playwright.demo.config.ts.
-  testIgnore: ["m6-exit.spec.ts", "playground.spec.ts"],
+  // The README's UI recordings (e2e/media/) run only with make demo-gifs
+  // and playwright.media.config.ts (ADR-0099).
+  testIgnore: ["m6-exit.spec.ts", "playground.spec.ts", "media/**"],
   globalSetup: "./e2e/global-setup.ts",
   globalTeardown: "./e2e/global-teardown.ts",
   retries: 0,
