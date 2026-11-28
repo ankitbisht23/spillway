@@ -107,7 +107,7 @@ Decisions that shape Spillway and are not obvious from the code or from docs/des
 | [0096](0096-traffic-simulator-playground-and-grafana-demo.md) | Traffic simulator, Playground and the Grafana Demo dashboard | Accepted; D4's policy level amended by 0102; the demo Grafana's settings extended by 0104 | 2026-11-27 |
 | [0097](0097-public-demo-caddy-tunnel-and-demo-share.md) | Public demo: Caddy, the tunnel, make demo-share and its stand-in test | Accepted; the Caddyfile's /auth/admin rule amended by 0104 | 2026-11-27 |
 | [0098](0098-make-verify-m8.md) | make verify-m8 | Accepted; d6.3's retry-budget rule superseded by 0101; D4's policy level and d6.1's before-the-fault window amended by 0102 | 2026-11-27 |
-| [0099](0099-readme-gifs-and-recording.md) | README GIFs and recording | Accepted | 2026-11-27 |
+| [0099](0099-readme-gifs-and-recording.md) | README GIFs and recording | Accepted; tape geometry, UI viewports and the GIF conversion amended by 0108 | 2026-11-27 |
 | [0100](0100-demo-guards-implementation-details.md) | Demo guards: implementation details | Accepted | 2026-11-27 |
 | [0101](0101-fault-switches-implementation-details.md) | Fault switches: implementation details | Accepted | 2026-11-27 |
 | [0102](0102-traffic-simulator-implementation-details.md) | Traffic simulator: implementation details | Accepted | 2026-11-27 |
@@ -116,3 +116,4 @@ Decisions that shape Spillway and are not obvious from the code or from docs/des
 | [0105](0105-demo-share-implementation-details.md) | Public demo share: implementation details | Accepted | 2026-11-28 |
 | [0106](0106-verify-m8-implementation-details.md) | make verify-m8: implementation details | Accepted | 2026-11-28 |
 | [0107](0107-bench-baseline-exclusion-list.md) | Bench gate: a committed exclusion list for outlier baselines | Accepted | 2026-11-28 |
+| [0108](0108-readme-gifs-implementation-details.md) | README GIFs: implementation details | Accepted | 2026-11-28 |

@@ -1,6 +1,6 @@
 # 0099. README GIFs and recording
 
-- **Status:** Accepted
+- **Status:** Accepted; tape geometry, UI viewports and the GIF conversion amended by 0108
 - **Date:** 2026-11-27
 - **Requirement IDs:** SC-06, SC-07, SC-08, CP-15
 
