@@ -205,7 +205,7 @@ finish() {
 		return 1
 	fi
 	len=$(seconds "$gif_in")
-	if awk -v l="$len" -v m="$MAX_SECONDS" 'BEGIN { exit !(l > m + 0.5) }'; then
+	if awk -v l="$len" -v m="$MAX_SECONDS" 'BEGIN { exit !(l > m) }'; then
 		echo "demo-gifs: FAIL: $n.gif lasts $len s (at most $MAX_SECONDS s; raise the tape's PlaybackSpeed)" >&2
 		return 1
 	fi

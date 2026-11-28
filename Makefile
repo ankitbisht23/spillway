@@ -249,7 +249,7 @@ demo-d1 demo-d2 demo-d3 demo-d4 demo-d5 demo-d6 demo-d7:
 # deletes its GIF, when a key, token, JWT or secret is on screen or in its
 # output; each GIF at most 2 MB and 20 s. Resets the demo around the UI
 # scenes and removes every intermediate file (deploy/demo/media.sh). About
-# 10 minutes; commit the GIFs by hand.
+# 13 minutes; commit the GIFs by hand.
 demo-gifs:
 	@deploy/demo/media.sh $(SCENE)
 
