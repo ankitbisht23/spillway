@@ -4,10 +4,11 @@ A horizontally scalable API gateway in Go with a Redis-backed distributed rate l
 
 ![D2 noisy neighbour: free-co floods orders at 50× its plan and is denied, while pro-co and enterprise-co stay allowed](docs/media/d2-noisy-neighbour.gif)
 
-Status: M0 (foundations) to M7 (performance and hardening) are done and released as [v1.0.0](CHANGELOG.md) (ADR-0092). M8 (showcase) is done apart from SC-07: `make demo` with the seven scenarios D1–D7 below, the Playground, the demo Grafana, the public-demo path (`make demo-share`, tested only against a stand-in tunnel) and `make verify-m8`, the M8 exit (3 of 3 runs PASS, see [verify-m8 results](#verify-m8-results)). The walkthrough video and the live-demo script `docs/demo.md` (SC-07) are still to come. NFR-02 (scaling) is an open known limit, and NFR-05 depends on the CPU model a runner gets and on noise between arm64 runners; see [Known limits](#known-limits).
+Status: M0 (foundations) to M7 (performance and hardening) are done and released as [v1.0.0](CHANGELOG.md) (ADR-0092). M8 (showcase) is done apart from SC-07: `make demo` with the seven scenarios D1–D7 below, the Playground, the demo Grafana, the public-demo path (`make demo-share`, tested only against a stand-in tunnel) and `make verify-m8`, the M8 exit (3 of 3 runs PASS, see [verify-m8 results](#verify-m8-results)). The live-demo script is [docs/demo.md](docs/demo.md); the walkthrough video (SC-07) is still to come. NFR-02 (scaling) is an open known limit, and NFR-05 depends on the CPU model a runner gets and on noise between arm64 runners; see [Known limits](#known-limits).
 
 - [Requirements and build plan](docs/design.md)
 - [Prerequisites and setup](docs/setup.md)
+- [Live-demo script and video shot list](docs/demo.md)
 - [Ports](docs/ports.md)
 - [Architecture decision records](docs/adr/)
 - [Runbooks](docs/runbooks/)
@@ -26,7 +27,7 @@ make demo       # the stack in demo mode: seeded tenants, three gateways, base l
 make demo-d1    # scenario D1 in the terminal, about a minute; then make demo-d2 … make demo-d7
 ```
 
-Then open the admin UI at <http://localhost:8080> and log in as `test-viewer` with the dev realm's password `dev-only-not-secret` (a public dev value, [setup.md](docs/setup.md) Step 4): the Playground runs D1–D3 from the browser, and the Demo dashboard is at <http://localhost:8888/grafana/> (anonymous). `make demo-reset` puts the seed back in one command, and `make demo-down` returns to the dev stack (`make dev`). Checked from a fresh clone on the laptop (2026-11-28, `main` f354bcf): the clone took 3 s, `make demo` 39 s (Docker already held the base images and build cache; a first build on a new machine also downloads and compiles them) and `make demo-d1` 96 s, all exit 0, with the UI, the demo Grafana and demo mode answering afterwards.
+Then open the admin UI at <http://localhost:8080> and log in as `test-viewer` with the dev realm's password `dev-only-not-secret` (a public dev value, [setup.md](docs/setup.md) Step 4): the Playground runs D1–D3 from the browser, and the Demo dashboard is at <http://localhost:8888/grafana/> (anonymous). `make demo-reset` puts the seed back in one command, and `make demo-down` returns to the dev stack (`make dev`). To present it, follow the live-demo script in [docs/demo.md](docs/demo.md). Checked from a fresh clone on the laptop (2026-11-28, `main` f354bcf): the clone took 3 s, `make demo` 39 s (Docker already held the base images and build cache; a first build on a new machine also downloads and compiles them) and `make demo-d1` 96 s, all exit 0, with the UI, the demo Grafana and demo mode answering afterwards.
 
 ## Demo scenarios
 
