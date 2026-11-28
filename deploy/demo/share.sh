@@ -16,6 +16,9 @@
 # (U/grafana/), through deploy/demo/run/share.env and a recreate of what
 # changed; then demo-traffic share-config adds U to the admin-ui client and
 # hardens the realm through Keycloak's admin API (ADR-0097 §3 step 5).
+# The proxy is stopped from before the tunnel starts until share-config
+# has run (ADR-0109): while the realm still has the repository's public
+# dev values, the tunnel reaches nothing and answers 502.
 #
 # Real tunnels: only start with TUNNEL=quick or named, from a terminal,
 # after the user types "share", with .env.demo. Of .env.demo this reads
@@ -178,6 +181,8 @@ start() {
 	start_done=0
 	trap 'if [ "$start_done" != 1 ]; then echo "demo-share: FAIL; restoring the localhost settings" >&2; stop; fi' EXIT
 
+	say "stopping the proxy until the realm is hardened"
+	"${demo[@]}" stop caddy
 	case $mode in
 	quick)
 		service=tunnel
@@ -233,7 +238,12 @@ start() {
 		export GITHUB_OAUTH_CLIENT_ID=$gh_id GITHUB_OAUTH_CLIENT_SECRET=$gh_secret
 		gh=(-e GITHUB_OAUTH_CLIENT_ID -e GITHUB_OAUTH_CLIENT_SECRET)
 	fi
+	if [ "$mode" = stand-in ]; then
+		"${share[@]}" exec -T tunnel-stand-in /demo-traffic share-check --url "$u" --only s14 || echo "share-check: FAIL: s14 (exit $?)"
+	fi
 	"${share[@]}" run --rm --no-deps -e KEYCLOAK_ADMIN_PASSWORD -e DEMO_ADMIN_PASSWORD ${gh[@]+"${gh[@]}"} demo-seed share-config --url "$u"
+	say "the realm is hardened; starting the proxy"
+	"${share[@]}" up -d --wait --wait-timeout 300 --no-deps caddy
 	say "restarting the base load with spillway-ci's new secret"
 	"${share[@]}" up -d --wait --wait-timeout 300 --force-recreate --no-deps demo-traffic
 	start_done=1
@@ -263,6 +273,8 @@ stop() {
 	echo "demo-share-stop: restoring keycloak (the dev realm) and the localhost issuer and Grafana root URL"
 	"${demo[@]}" up -d --wait --wait-timeout 300 --force-recreate --no-deps keycloak
 	"${demo[@]}" up -d --wait --wait-timeout 300 --force-recreate --no-deps "${changed[@]}" demo-traffic
+	# A share that failed while the proxy was stopped (ADR-0109) gets it back.
+	"${demo[@]}" up -d --wait --wait-timeout 300 --no-deps caddy
 	echo "demo-share-stop: done in $((SECONDS - start)) s; log in through localhost again"
 }
 

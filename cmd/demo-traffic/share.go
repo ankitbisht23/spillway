@@ -23,7 +23,7 @@ import (
 // The public demo's commands (SC-09, ADR-0097 §3, §4):
 //
 //	demo-traffic share-config --url <url> [--secrets-dir /run/demo]
-//	demo-traffic share-check --url <url> [--after-stop] [--only s9b]
+//	demo-traffic share-check --url <url> [--after-stop] [--only s9b|s14]
 //	demo-traffic stand-in-tunnel --url https://<host>.example
 //
 // share-config (make demo-share) changes realm spillway through Keycloak's
@@ -158,13 +158,13 @@ type shareCheck struct {
 }
 
 // runShareCheck is "demo-traffic share-check --url <url> [--after-stop]
-// [--only s9b]".
+// [--only s9b|s14]".
 func runShareCheck(ctx context.Context, args []string, getenv func(string) string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("demo-traffic share-check", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	rawURL := fs.String("url", "", "the share's public URL, https://<host>")
 	afterStop := fs.Bool("after-stop", false, "check that make demo-share-stop restored the localhost settings (s10)")
-	only := fs.String("only", "", "s9b: run only s9's tunnel part (inside the tunnel container)")
+	only := fs.String("only", "", "s9b: run only s9's tunnel part; s14: check that the proxy is down before the realm is hardened (both inside the tunnel container)")
 	proxy := fs.String("proxy", "http://caddy:8888", "the demo proxy inside the network")
 	secrets := fs.String("secrets-dir", "/run/demo", "where share-config wrote the rotated client secrets")
 	timeout := fs.Duration("timeout", 15*time.Second, "per-request timeout")
@@ -191,8 +191,10 @@ func runShareCheck(ctx context.Context, args []string, getenv func(string) strin
 	switch {
 	case *only == "s9b":
 		s.s9b(ctx)
+	case *only == "s14":
+		s.s14(ctx)
 	case *only != "":
-		_, _ = fmt.Fprintf(stderr, "demo-traffic share-check: --only %q: only s9b\n", *only)
+		_, _ = fmt.Fprintf(stderr, "demo-traffic share-check: --only %q: only s9b or s14\n", *only)
 		return 2
 	case *afterStop:
 		if s.ciSecret, err = secretSetting(getenv); err != nil {
@@ -436,6 +438,28 @@ func (s *shareCheck) s9b(ctx context.Context) {
 	code := s.get(ctx, s.proxy+"/api/v1/demo", &d, "Authorization", "Bearer "+bl.Token, "CF-Connecting-IP", forgedIP)
 	s.c.report("s9b", code == 200 && d.ClientIP == forgedIP,
 		"through the proxy from the tunnel container (%s) with CF-Connecting-IP %s: status %d, client_ip %s", ownAddress(ctx, s.proxy), forgedIP, code, d.ClientIP)
+}
+
+// s14 runs inside the tunnel container while make demo-share starts,
+// after the tunnel is up and before share-config hardens the realm
+// (ADR-0109): nothing answers through the proxy, so the repository's
+// public dev secret mints no token from the tunnel's side, and the UI's
+// settings do not load either.
+func (s *shareCheck) s14(ctx context.Context) {
+	g, err := demo.TokenGrant(ctx, s.hc, s.proxy+"/auth", demo.Realm,
+		url.Values{"grant_type": {"client_credentials"}, "client_id": {"spillway-ci"}, "client_secret": {devValue}})
+	ui := s.get(ctx, s.proxy+"/api/ui-config", nil)
+	s.c.report("s14", err != nil && ui == 0,
+		"before the realm is hardened, through the proxy from the tunnel container: spillway-ci's dev-secret grant %s, /api/ui-config status %d",
+		grantText(g, err), ui)
+}
+
+// grantText describes a token grant's outcome without its token.
+func grantText(g demo.Grant, err error) string {
+	if err != nil {
+		return "no answer"
+	}
+	return fmt.Sprintf("status %d (token issued: %v)", g.Status, g.Token != "")
 }
 
 // s10 checks, after make demo-share-stop, that the localhost settings and

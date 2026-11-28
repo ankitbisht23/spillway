@@ -117,3 +117,4 @@ Decisions that shape Spillway and are not obvious from the code or from docs/des
 | [0106](0106-verify-m8-implementation-details.md) | make verify-m8: implementation details | Accepted | 2026-11-28 |
 | [0107](0107-bench-baseline-exclusion-list.md) | Bench gate: a committed exclusion list for outlier baselines | Accepted | 2026-11-28 |
 | [0108](0108-readme-gifs-implementation-details.md) | README GIFs: implementation details | Accepted | 2026-11-28 |
+| [0109](0109-share-proxy-down-until-hardened.md) | Public demo share: the proxy stays down until the realm is hardened | Accepted | 2026-11-28 |

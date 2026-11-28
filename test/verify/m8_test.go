@@ -29,7 +29,7 @@ var m8Steps = []struct {
 	{"d5", []string{"d5.0", "d5.1", "d5.2", "d5.3", "d5.4", "d5.5", "d5.6", "d5.7", "d5.8"}},
 	{"d6", []string{"d6.1", "d6.2", "d6.3", "d6.4"}},
 	{"d7", []string{"d7.1", "d7.2", "d7.3", "d7.4"}},
-	{"s", []string{"s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9a", "s9b", "s9c", "s10", "s11", "s12", "s13"}},
+	{"s", []string{"s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9a", "s9b", "s9c", "s10", "s11", "s12", "s13", "s14"}},
 	{"down", nil},
 	{"g1", []string{"G1.g1", "G1.g2", "G1.g3", "G1.g4", "G1.g5"}},
 	{"g1-fault", []string{"G1.g6"}},
@@ -38,7 +38,7 @@ var m8Steps = []struct {
 
 // m8Total is the number of check lines of a passing run: every check
 // once, s10 six times and s11 twice, as make demo-share-test prints them.
-const m8Total = 5 + 1 + 4 + 4 + 4 + 4 + 6 + 9 + 4 + 4 + 15 + 5 + 1 + 5 + 1 + 1
+const m8Total = 5 + 1 + 4 + 4 + 4 + 4 + 6 + 9 + 4 + 4 + 16 + 5 + 1 + 5 + 1 + 1
 
 // m8Run is a fixture of one verify-m8 run's directory.
 type m8Run struct {

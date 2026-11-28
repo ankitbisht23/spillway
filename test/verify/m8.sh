@@ -22,7 +22,7 @@
 #           the demo-traffic service with --no-deps: the base load plus the
 #           scenario's streams, judged by ADR-0098 §2's rules
 #   S       the base-load service started again, then make demo-share-test
-#           (s1 – s13 against the stand-in tunnel; never a real tunnel)
+#           (s1 – s14 against the stand-in tunnel; never a real tunnel)
 #   down    make demo-down (which ends with make dev)
 #   G1      demo-traffic verify guards --phase G1 (g1 – g5), g6, and g7:
 #           no demo container, gateway-2 and gateway-3 not running, make
@@ -59,7 +59,7 @@ ids_of() {
 	d5) echo d5.0 d5.1 d5.2 d5.3 d5.4 d5.5 d5.6 d5.7 d5.8 ;;
 	d6) echo d6.1 d6.2 d6.3 d6.4 ;;
 	d7) echo d7.1 d7.2 d7.3 d7.4 ;;
-	s) echo s1 s2 s3 s4 s5 s6 s7 s8 s9a s9b s9c s10 s11 s12 s13 ;;
+	s) echo s1 s2 s3 s4 s5 s6 s7 s8 s9a s9b s9c s10 s11 s12 s13 s14 ;;
 	g1) echo G1.g1 G1.g2 G1.g3 G1.g4 G1.g5 ;;
 	g1-fault) echo G1.g6 ;;
 	g1-stack) echo G1.g7 ;;
