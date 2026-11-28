@@ -7,7 +7,7 @@
 //	demo-traffic fault [-note text] <redis-cut|upstream-slow> <on|off>
 //	demo-traffic fault [-note text] clear
 //	demo-traffic run --scenario=<base|d1…d7> [--check] [--out file] [--block]
-//	demo-traffic probe --consumer <name> --route <orders|catalog|payments> [-n 5]
+//	demo-traffic probe --consumer <name> --route <orders|catalog|payments> [-n 5] [--policy <name>]
 //	demo-traffic share-config --url <url> [--secrets-dir /run/demo]
 //	demo-traffic share-check --url <url> [--after-stop] [--only s9b]
 //	demo-traffic stand-in-tunnel --url https://<host>.example

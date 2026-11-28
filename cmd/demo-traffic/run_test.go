@@ -504,7 +504,31 @@ func TestRunNoLeak(t *testing.T) {
 	if code != 0 || strings.Count(out, "\n") != 5 || !strings.Contains(out, ": 429  RateLimit: ") || !strings.Contains(out, "Retry-After: 1") {
 		t.Errorf("probe: exit %d\n%s", code, out)
 	}
+	code, out, _ = runIt("probe", "--consumer", "free-co-mobile", "--route", "orders", "-n", "2", "--policy", "consumer-plan")
+	if code != 0 || strings.Contains(out, "tenant-ceiling") || !strings.Contains(out, `RateLimit: "consumer-plan";r=1;t=1  RateLimit-Policy: "consumer-plan";q=10;w=1  Retry-After: `) {
+		t.Errorf("probe --policy: exit %d\n%s", code, out)
+	}
 	f.noSecret(t, "the output", all.String())
+}
+
+// TestPolicyItems: --policy keeps only the named policy's items of a
+// RateLimit or RateLimit-Policy field, and "" keeps the field.
+func TestPolicyItems(t *testing.T) {
+	field := `"consumer-plan";r=3;t=1, "tenant-ceiling";r=1499;t=1`
+	for _, c := range []struct{ policy, want string }{
+		{"", field},
+		{"consumer-plan", `"consumer-plan";r=3;t=1`},
+		{"tenant-ceiling", `"tenant-ceiling";r=1499;t=1`},
+		{"consumer", ""},
+		{"orders-guard", ""},
+	} {
+		if got := policyItems(field, c.policy); got != c.want {
+			t.Errorf("policyItems(%q) = %q, want %q", c.policy, got, c.want)
+		}
+	}
+	if got := policyItems("", "consumer-plan"); got != "" {
+		t.Errorf("an empty field: %q", got)
+	}
 }
 
 // TestRunErrors: bad flags exit 2; with demo mode off nothing is sent.
