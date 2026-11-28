@@ -2,7 +2,7 @@
 
 How to show Spillway to someone: boot the demo, run the seven scenarios D1–D7, share a live link if you want one, then reset or clean up. At the end there is a shot list and narration for the 3–4 minute walkthrough video (D1, D2, D4, D5), which you record yourself (SC-07).
 
-The demo is described in [design.md, Showcase](design.md#showcase) (scenarios D1–D7, SC-01 – SC-09) and built by ADR-0093 – ADR-0108. Every number below was measured on the laptop (Apple M4 Pro, Docker Desktop with 14 CPUs and 8.3 GB). Each "verify-m8" number comes from `make verify-m8`, which ran 3 of 3 full runs PASS with all 73 checks each time (ADR-0106; [README, verify-m8 results](../README.md#verify-m8-results)). Each "dry run" number comes from the run of this script on 2026-11-28 that checked every command here. Your terminal will show slightly different numbers. The rules behind them do not change.
+The demo is described in [design.md, Showcase](design.md#showcase) (scenarios D1–D7, SC-01 – SC-09) and built by ADR-0093 – ADR-0108. Every number below was measured on the laptop (Apple M4 Pro, Docker Desktop with 14 CPUs and 8.3 GB). Each "verify-m8" number comes from `make verify-m8`, which ran 3 of 3 full runs PASS with all 73 checks each time (ADR-0106; [README, verify-m8 results](../README.md#verify-m8-results)). Each "dry run" number comes from the run of this script on 2026-11-28 that checked every command here. The one exception is `make demo-share` itself, which publishes the demo; `make demo-share-test` checked its path instead. Your terminal will show slightly different numbers. The rules behind them do not change.
 
 Contents: [Before the audience](#before-the-audience) · [Run of show](#run-of-show) · [Opening](#opening) · [D1](#d1-fair-limits-by-plan) · [D2](#d2-noisy-neighbour) · [D3](#d3-distributed-accuracy) · [D4](#d4-safe-rollout) · [D5](#d5-redis-failure) · [D6](#d6-upstream-protection) · [D7](#d7-leaked-key) · [Closing](#closing) · [Between audiences](#between-audiences) · [A live link](#a-live-link-make-demo-share) · [Clean-up](#clean-up) · [Troubleshooting](#troubleshooting) · [Walkthrough video](#walkthrough-video-sc-07) · [README GIFs](#regenerating-the-readme-gifs)
 
@@ -50,7 +50,7 @@ Locally, both test users log in with the dev realm's public test password `dev-o
 
 ## Run of show
 
-About 15 minutes for all seven scenarios, or about 7 minutes for D1, D2, D4 and D5 alone. Each `make demo-dN` stops the base load, runs base load plus the scenario in the foreground with one line per second and a summary, then starts the base load again, also after Ctrl-C (ADR-0096 §1).
+About 15 minutes for all seven scenarios, or about 9 minutes for D1, D2, D4 and D5 alone. Each `make demo-dN` stops the base load, runs base load plus the scenario in the foreground with one line per second and a summary, then starts the base load again, also after Ctrl-C (ADR-0096 §1).
 
 | Segment | You run or click | Scenario length | Wall time in the dry run |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ About 15 minutes for all seven scenarios, or about 7 minutes for D1, D2, D4 and 
 | D4 | Policies → shadow → report → promote → History roll back (window B), or `make demo-d4` | 90 s scripted; about 3 min by hand | 125 s |
 | D5 | `make demo-d5`, or Playground → Faults → Redis cut (window B) | 45 s | 80 s |
 | D6 | `make demo-d6` | 70 s | 104 s |
-| D7 | `make demo-d7`, then Throttling → Block key (window B) | until blocked, at most 60 s | 95 s, or 42 s with `BLOCK=1` |
+| D7 | `make demo-d7`, then Throttling → Block key (window B) | 60 s (`BLOCK=1`: until blocked) | 95 s, or 42 s with `BLOCK=1` |
 | Closing | — | — | 1 min |
 
 Wall time includes about 30 s of stopping and restarting the base load around each scenario.
@@ -97,7 +97,7 @@ The last line is `D1: free-co-mobile admitted 619 of 1800 (10.3/s against its 10
 
 **Proves:** RL-03, RL-08, RL-25. verify-m8: free held at 300 × 2xx in 30 s (10.0/s), pro 0 × 429 of 2,250, and 0 of 3,600 answers had a wrong header.
 
-**If it goes wrong:** `the demo is not running` means you should run `make demo`. A key's first second can show 429s from its burst. That is expected.
+**If it goes wrong:** `the demo is not running` means you should run `make demo`. The free key's first second admits more than 10 (29 in the dry run: its burst of 20 plus the rate). That is expected.
 
 ## D2 Noisy neighbour
 
@@ -198,13 +198,13 @@ make demo-d7
 
 To do it without the UI: `make demo-d7 BLOCK=1` blocks the key itself once heavy hitters show it, and times the block on each replica.
 
-**The viewer sees:** a fresh `free-co-partner` key floods `orders` at 200 rps, 20× its plan: `2xx 10  429 190` each second. Within seconds the terminal prints `heavy hitters: key #7 of free-co-partner is #1 with 482 denied, 4.00 s after the flood started`, and Throttling (refreshed every 5 s) shows it at the top. After the block, the lines switch to `403 200` per second. With `BLOCK=1` the dry run printed `block 1: key #14 denied (access-list entry #1); first 403 after gateway-1 0.05 s, gateway-2 0.05 s, gateway-3 0.05 s`.
+**The viewer sees:** a fresh `free-co-partner` key floods `orders` at 200 rps, 20× its plan: `2xx 10  429 190` each second. Within seconds the terminal prints `heavy hitters: key #7 of free-co-partner is #1 with 482 denied, 4.00 s after the flood started`, and Throttling (refreshed every 5 s) shows it at the top. Once the block is in, every line reads `2xx 0  429 0  403 200` until the scenario's 60 s are up. With `BLOCK=1` the dry run printed `block 1: key #14 denied (access-list entry #1); first 403 after gateway-1 0.05 s, gateway-2 0.05 s, gateway-3 0.05 s`.
 
 **Say:** "A key leaks and someone hammers the API with it. The heavy-hitter view finds it among all keys within seconds, by key ID, never the key itself. One click blocks it. That's an identity change pushed to every replica, which refuses the key within a twentieth of a second, and the block is in the audit log with its note."
 
 **Proves:** RL-21, RL-09, CP-20. verify-m8: the key was on top of heavy hitters after 1.0–5.0 s, and a block was answered 403 on every replica within at most 0.05 s, in each of 10 rounds.
 
-**If it goes wrong:** if D2 ran in the last 15 minutes, its flood (a `free-co-mobile` or `free-co-playground` key) can rank above D7's key. Pick the row by the key ID the terminal printed, not the top row, or run `make demo-reset` before D7 (ADR-0108 §12). The scenario ends by itself after 60 s if nobody blocks. The key expires within 30 minutes anyway.
+**If it goes wrong:** if D2 ran in the last 15 minutes, its flood (a `free-co-mobile` or `free-co-playground` key) can rank above D7's key. Pick the row by the key ID the terminal printed, not the top row, or run `make demo-reset` before D7 (ADR-0108 §12). `make demo-d7` runs its full 60 s whether you block or not (only `BLOCK=1` ends it early), and the key expires within 30 minutes anyway.
 
 ## Closing
 
@@ -288,14 +288,14 @@ You record this, about 3 min 30 s, covering D1, D2, D4 and D5. The video is a fa
 | 1 | 0:00–0:15 | 15 s | Title | Repository README top (the D2 GIF) or a title card: "Spillway: a distributed rate limiter and API gateway" |
 | 2 | 0:15–0:30 | 15 s | The setup | Tab C, Demo dashboard with base load: Replicas 3, Requests per replica, Allowed per tenant |
 | 3 | 0:30–1:05 | 35 s | D1 | Terminal, `make demo-d1` (speed up 2× after the first 10 s): free `2xx 10 429 20`, pro `2xx 50 429 0`, the 5 s header lines. End on the `D1:` summary line |
-| 4 | 1:05–1:45 | 40 s | D2 | Window A (`test-viewer`), Playground → D2 Noisy neighbour, Results: free-co's chart turns red, pro-co and enterprise-co stay green. Cut to tab C's *p99 per tenant* for 5 s |
+| 4 | 1:05–1:45 | 40 s | D2 | Window A (`test-viewer`), Playground → D2 Noisy neighbour, Results: free-co's chart is almost all *denied (429)*, pro-co's and enterprise-co's all *allowed*. Cut to tab C's *p99 per tenant* for 5 s |
 | 5 | 1:45–2:40 | 55 s | D4 | Window B (`test-admin`): New policy `orders-guard` in shadow → publish → Shadow report (speed up the wait) showing `enterprise-co-web` → Promote to enforce → publish → History → Roll back to version N |
 | 6 | 2:40–3:15 | 35 s | D5 | Window B, Playground → Faults → Redis cut (D5) → Switch on. Tab C: *Refused otherwise per tenant* (fail_closed), *Limiter mode per policy* (fail_open, fail_closed), *Allowed per tenant* steady. Back to Playground → Switch off |
 | 7 | 3:15–3:30 | 15 s | Close | Terminal or README: `make verify-m8` results table, the three-command quick start, the repository URL |
 
-Total: 3 min 30 s. Shots 4–6 have about 20 s of slack together, so it stays under 4 minutes if a shot runs long.
+Total: 3 min 30 s. The shots can run 30 s over in total and the video still stays within 4 minutes.
 
-For shot 6 you can also fire visible traffic during the cut: Playground → *Fire traffic* → tenant `pro-co`, route `payments`, 20 requests/s, 10 s. The card shows `503 from gateway-N`. Then route `catalog` shows `200`. Locally only one Playground run can be active at a time.
+For shot 6 you can also fire visible traffic during the cut: Playground → *Fire traffic* → tenant `pro-co`, route `payments`, 20 requests/s, 10 s. The card shows `503 from gateway-N`. Then route `catalog` shows `200`. In the dry run of this shot, payments had 200 sent and 200 failed, and catalog 200 sent and 200 allowed. Locally only one Playground run can be active at a time.
 
 ### Narration
 
