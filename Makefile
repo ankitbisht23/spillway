@@ -11,7 +11,7 @@ FUZZTIME ?= 5s
 # Committed dev defaults first, then local overrides if present (ADR-0004).
 COMPOSE := docker compose --env-file .env.example $(if $(wildcard .env.local),--env-file .env.local)
 
-.PHONY: tools hooks certs dev demo demo-reset demo-down demo-share demo-share-stop demo-share-test demo-fault-redis demo-fault-upstream demo-fault-clear demo-d1 demo-d2 demo-d3 demo-d4 demo-d5 demo-d6 demo-d7 test-demo kind-up kind-down kind-smoke kind-rollout kind-images kind-grafana kind-prometheus test test-go test-web test-e2e test-e2e-demo fuzz test-integration proto api sqlc web-gen web-build lint lint-go lint-web lint-proto lint-api lint-sql lint-helm lint-obs lint-actions release-build release-publish bench bench-gate verify-m0 verify-m0-stack verify-m1 verify-m1-reload verify-m2 verify-m2-shadow verify-m3 verify-m4 verify-m5 verify-m6 verify-m7 verify-m8 accuracy chaos-redis-outage chaos-redis-primary chaos-cp-outage nfr-keys nfr-soak nfr-noisy chaos-redis-latency chaos-gateway-kill chaos
+.PHONY: tools hooks certs dev demo demo-reset demo-down demo-share demo-share-stop demo-share-test demo-fault-redis demo-fault-upstream demo-fault-clear demo-d1 demo-d2 demo-d3 demo-d4 demo-d5 demo-d6 demo-d7 demo-gifs test-demo kind-up kind-down kind-smoke kind-rollout kind-images kind-grafana kind-prometheus test test-go test-web test-e2e test-e2e-demo fuzz test-integration proto api sqlc web-gen web-build lint lint-go lint-web lint-proto lint-api lint-sql lint-helm lint-obs lint-actions release-build release-publish bench bench-gate verify-m0 verify-m0-stack verify-m1 verify-m1-reload verify-m2 verify-m2-shadow verify-m3 verify-m4 verify-m5 verify-m6 verify-m7 verify-m8 accuracy chaos-redis-outage chaos-redis-primary chaos-cp-outage nfr-keys nfr-soak nfr-noisy chaos-redis-latency chaos-gateway-kill chaos
 
 # Host-run processes and tests reach Redis Cluster nodes through this map
 # (ADR-0004). Set only here, never in compose or .env files.
@@ -240,6 +240,18 @@ demo-fault-clear:
 # replica. Keys are named by ID, never printed.
 demo-d1 demo-d2 demo-d3 demo-d4 demo-d5 demo-d6 demo-d7:
 	@BLOCK="$(BLOCK)" deploy/demo/scenario.sh $(@:demo-%=%)
+
+# The README's scenario GIFs (SC-06, ADR-0099) from the running demo:
+# docs/media/d1-fair-limits.gif … d7-leaked-key.gif, or one with SCENE=d4.
+# Terminal scenes with vhs (pinned image, tapes in docs/media/tapes/), UI
+# scenes with Playwright's video (web/e2e/media/, Chromium as for make
+# test-e2e), converted by the vhs image's ffmpeg. Fails a scene, and
+# deletes its GIF, when a key, token, JWT or secret is on screen or in its
+# output; each GIF at most 2 MB and 20 s. Resets the demo around the UI
+# scenes and removes every intermediate file (deploy/demo/media.sh). About
+# 10 minutes; commit the GIFs by hand.
+demo-gifs:
+	@deploy/demo/media.sh $(SCENE)
 
 # The public demo (SC-09, ADR-0097 §3, ADR-0105) on the running demo:
 # make demo-share starts a Cloudflare quick tunnel to the demo proxy on
