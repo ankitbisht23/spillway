@@ -732,7 +732,7 @@ Exit (`make verify-m7`): every NFR row (NFR-01 – NFR-15) meets its target, wit
 - [x] Playground screen with server-side traffic, and Grafana Demo dashboard (SC-04, SC-05, UI-07)
 - [x] Demo-mode guards and expiring demo keys (SC-08)
 - [x] Public demo: Caddy on 8888 behind one tunnel, `make demo-share` (SC-09)
-- [ ] README GIFs (vhs for terminal scenes, a screen recorder for the UI), tables and quick start (SC-06)
+- [x] README GIFs (vhs for terminal scenes, a screen recorder for the UI), tables and quick start (SC-06)
 - [ ] Walkthrough video and `docs/demo.md` live-demo script (SC-07)
 
 Exit (`make verify-m8` runs D1–D7 and checks each): someone new to the repo runs `make demo` and reproduces every scenario from `docs/demo.md`.
@@ -776,7 +776,7 @@ spillway/
 ├── web/                  # React + TS admin UI (incl. Playground)
 ├── deploy/               # compose/ (service configs), demo/ (demo seed, Caddyfile, demo scripts), kind/ (cluster, dependency and observability manifests, values), helm/spillway/, grafana/dashboards/, grafana/demo/, prometheus/rules/
 ├── test/                 # integration/, chaos/, load/ (scripts; results on the bench-results branch), accuracy/, verify/, kind/, obs/
-├── docs/                 # design.md, setup.md, demo.md, ports.md, adr/, runbooks/
+├── docs/                 # design.md, setup.md, demo.md, ports.md, adr/, runbooks/, media/ (README GIFs and their tapes)
 ├── go.mod                # module github.com/ankitbisht23/spillway (no go.work)
 ├── compose.yaml          # dev stack; docker compose down -v from the root
 ├── Makefile              # incl. tools, dev, verify-m<n>
@@ -805,7 +805,7 @@ spillway/
 | Deploy | Docker, docker compose (every Spillway process as a compose service, ADR-0004), Helm, kind (gateway as the edge, no ingress controller) |
 | Supply chain | Syft SBOM, cosign keyless signing, Dependabot, `govulncheck`, Actions pinned to SHAs, gitleaks |
 | CI | GitHub Actions, one aggregate `ci-ok` required check: lint, unit, integration (compose), fuzz smoke, vuln scan (`govulncheck`, `pnpm audit`), gitleaks, multi-arch image build from M0; `buf lint` / `buf breaking` from M1; `oasdiff` from M5; UI tests from M6; nightly benchmark from M7 |
-| Demo | vhs for terminal GIFs; Caddy reverse proxy behind a Cloudflare tunnel (quick or named) for live sharing |
+| Demo | vhs for terminal GIFs, Playwright video for UI GIFs; Caddy reverse proxy behind a Cloudflare tunnel (quick or named) for live sharing |
 
 Benchmarks run on GitHub Actions public-repo runners (x64 and arm64) with CPU pinning, manual from M1 and nightly from M7, and on a laptop for exploration; results go to the `bench-results` branch and every result records its hardware (see Benchmark method).
 

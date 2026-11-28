@@ -31,6 +31,23 @@ Accepted ADRs are not edited, so the choices are recorded here. No leak-check pa
 12. **The demo is reset around the UI scenes**: `make demo-reset` before each UI scene and after the last (also after a failure), so a scene never meets an earlier scene's policy, key, block or heavy hitter, and the demo ends at its seed. Resetting only before the first UI scene failed D7 in 3 of 3 full runs: D2's Playground flood (a `free-co` playground key, about 15,300 denials) stayed above D7's key in Throttling's 15-minute heavy hitters, so the spec's check that the leaked key is on top failed. Heavy-hitter windows live in the demo database, which the reset drops. After a failure the script also switches both faults off (`make demo-fault-clear`'s path).
 13. **Recorder hygiene.** Any console message or page error fails a UI spec (its text redacted for the patterns); an API key in any response body but Keycloak's token endpoint fails it; the screen check runs at every step and every second of a wait. `playwright.config.ts` ignores `media/**`, so `make test-e2e` and CI never run the media specs; `playwright.media.config.ts` sets the project `media`, no retries, and a 240 s test timeout (a scene is up to a minute plus its waits).
 
+## Measured (2026-11-28, laptop, against `make demo`)
+
+`make demo-gifs`, seven full runs. Run 1 failed D6's size (2,128,580 bytes after ADR-0099's two retries; before §7's third retry and D6's 560 px height). Runs 2–4 recorded D1–D6 inside the limits and failed D7 each time (the heavy-hitter order of §12, with one reset only). Runs 5–7, the committed scripts: **3 of 3 PASS**, every leak check clean.
+
+| GIF | Size in run 7 (committed) | Runs 5–7 | Length | Retries used |
+| --- | --- | --- | --- | --- |
+| `d1-fair-limits.gif` (960×540) | 280,439 B | 0.28 MB each | 15.3 s | none |
+| `d2-noisy-neighbour.gif` (960×540) | 1,450,785 B | 1.45–1.97 MB | 19.4 s | 64 colours in runs 5 and 7 |
+| `d3-distributed-accuracy.gif` (1200×675) | 692,092 B | 0.65–0.74 MB | 18.5–18.8 s | none |
+| `d4-safe-rollout.gif` (960×540) | 1,469,550 B | 1.35–1.47 MB | 18.2 s | none |
+| `d5-redis-failure.gif` (1200×675) | 1,036,692 B | 1.01–1.04 MB | 19.2–19.5 s | none |
+| `d6-upstream-protection.gif` (1400×560) | 1,813,150 B | 1.77–1.81 MB | 18.7–18.9 s | all three, 32 colours |
+| `d7-leaked-key.gif` (960×540) | 753,617 B | 0.74–0.80 MB | 14.8 s | none |
+| **All seven** | **7,496,325 B (7.5 MB)** | 7.36–7.92 MB | | |
+
+Frames of every committed GIF were extracted (ffmpeg from the vhs image) and looked at: no key, token, JWT, password or login form; keys appear as IDs and keyed digests only. The GIFs carry no comment or metadata block (only the `NETSCAPE2.0` loop extension). A run takes about 13 minutes, three `make demo-reset`s included.
+
 ## Consequences
 
 - Every terminal line in the GIFs is readable on one line; D5's and D6's GIFs are wider than 960 px and GitHub scales them to the page.
