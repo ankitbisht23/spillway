@@ -44,7 +44,7 @@ services:
   # One-shot: creates the database spillway_demo, owned by spillway, if it
   # does not exist (ADR-0094 §1).
   demo-db:
-    image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     profiles: [demo]
     labels: { spillway.demo: "true", spillway.oneshot: "true" }
     env_file: *env-local
@@ -178,7 +178,7 @@ services:
   # env_file: nothing from .env.local reaches it (ADR-0104). The dev Grafana
   # on 3000 does not change.
   grafana-demo:
-    image: grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
     profiles: [demo]
     labels: { spillway.demo: "true" }
     read_only: true
@@ -260,7 +260,7 @@ services:
   # loopback only, no remote diagnostics. Fixed address 172.29.255.11, the
   # only one Caddy believes CF-Connecting-IP from.
   tunnel:
-    image: cloudflare/cloudflared:2026.11.0@sha256:b94b96edf2c9c4360f8879c8580cfaa99077f19c849ec595ca2f711b27d4f344
+    image: cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
     profiles: [share]
     labels: { spillway.demo: "true" }
     read_only: true
