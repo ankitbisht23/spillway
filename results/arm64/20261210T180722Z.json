@@ -1,0 +1,266 @@
+{
+  "achieved_rps": {
+    "median": 6299.9944444444445,
+    "min": 6299.988888888889,
+    "max": 6300,
+    "spread": 1.7636699855739699e-06
+  },
+  "arch": "arm64",
+  "commit": "fc9f32586473b51f38358824c59516e0df423221",
+  "gate": {
+    "verdict": "fail",
+    "baseline": "results/arm64/20261208T142322Z.json",
+    "release_baseline": null,
+    "release_tag": "v1.0.0",
+    "comparisons": [
+      {
+        "against": "nightly",
+        "metric": "achieved_rps_median",
+        "base": 6300,
+        "value": 6299.9944444444445,
+        "change": -8.818342151547162e-7,
+        "spread": 0,
+        "flagged": false
+      },
+      {
+        "against": "nightly",
+        "metric": "p99_us_median",
+        "base": 2523,
+        "value": 3851,
+        "change": 0.5263575108997226,
+        "spread": 0.12604042806183116,
+        "flagged": true
+      }
+    ],
+    "rerun_of": null,
+    "excluded": [
+      "results/arm64/20261127T121534Z.json"
+    ]
+  },
+  "hardware": {
+    "cpu_model": "implementer 0x41 part 0xd49",
+    "cpus": 4,
+    "memory_bytes": 16715857920,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-1020-azure",
+    "topology": [
+      {
+        "cpu": 0,
+        "core": 1,
+        "socket": 36,
+        "thread_siblings": "0"
+      },
+      {
+        "cpu": 1,
+        "core": 2,
+        "socket": 36,
+        "thread_siblings": "1"
+      },
+      {
+        "cpu": 2,
+        "core": 3,
+        "socket": 36,
+        "thread_siblings": "2"
+      },
+      {
+        "cpu": 3,
+        "core": 4,
+        "socket": 36,
+        "thread_siblings": "3"
+      }
+    ]
+  },
+  "invalid_reasons": [],
+  "latency_us": {
+    "p50": {
+      "median": 364,
+      "min": 361,
+      "max": 370,
+      "spread": 0.024725274725274724
+    },
+    "p99": {
+      "median": 3851,
+      "min": 3625,
+      "max": 4071,
+      "spread": 0.1158140742664243
+    },
+    "p99_9": {
+      "median": 5427,
+      "min": 5159,
+      "max": 6119,
+      "spread": 0.17689331122166943
+    }
+  },
+  "ref": "refs/heads/main",
+  "rps_per_vcpu": 6299.9944444444445,
+  "run_url": "https://github.com/ankitbisht23/spillway/actions/runs/48612346521",
+  "runs": [
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6299.9944444444445,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1133999,
+        "dropped": 1
+      },
+      "status": {
+        "2xx": 1133999
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 364,
+        "p99": 3907,
+        "p99_9": 5427,
+        "max": 15799
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd49",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    },
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6299.9944444444445,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1133999,
+        "dropped": 1
+      },
+      "status": {
+        "2xx": 1133999
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 363,
+        "p99": 3747,
+        "p99_9": 5479,
+        "max": 17055
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd49",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    },
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6300,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1134000,
+        "dropped": 0
+      },
+      "status": {
+        "2xx": 1134000
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 365,
+        "p99": 3851,
+        "p99_9": 5419,
+        "max": 16559
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd49",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    },
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6299.988888888889,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1133998,
+        "dropped": 2
+      },
+      "status": {
+        "2xx": 1133998
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 370,
+        "p99": 4071,
+        "p99_9": 6119,
+        "max": 30943
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd49",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    },
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6299.9944444444445,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1133999,
+        "dropped": 1
+      },
+      "status": {
+        "2xx": 1133999
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 361,
+        "p99": 3625,
+        "p99_9": 5159,
+        "max": 9943
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd49",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    }
+  ],
+  "setup": {
+    "gateway_vcpus": 1,
+    "cpus": {
+      "gateway": "0",
+      "loadgen": "1-2",
+      "upstream": "3"
+    },
+    "url": "http://gateway:8000/bytes/1024",
+    "protocol": "HTTP/1.1",
+    "warmup": "30s",
+    "duration": "3m",
+    "access_log_sample_rate": 0.01,
+    "trace_sample_ratio": 0.01
+  },
+  "target_rps": 6300,
+  "timestamp": "2026-12-10T18:07:22Z",
+  "valid": true
+}
