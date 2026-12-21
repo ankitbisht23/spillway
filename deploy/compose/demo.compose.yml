@@ -178,7 +178,7 @@ services:
   # env_file: nothing from .env.local reaches it (ADR-0104). The dev Grafana
   # on 3000 does not change.
   grafana-demo:
-    image: grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     profiles: [demo]
     labels: { spillway.demo: "true" }
     read_only: true
@@ -260,7 +260,7 @@ services:
   # loopback only, no remote diagnostics. Fixed address 172.29.255.11, the
   # only one Caddy believes CF-Connecting-IP from.
   tunnel:
-    image: cloudflare/cloudflared:2026.11.0@sha256:b94b96edf2c9c4360f8879c8580cfaa99077f19c849ec595ca2f711b27d4f344
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
     profiles: [share]
     labels: { spillway.demo: "true" }
     read_only: true
