@@ -1,0 +1,263 @@
+{
+  "achieved_rps": {
+    "median": 6299.977777777778,
+    "min": 6299.972222222223,
+    "max": 6300,
+    "spread": 4.409186628460101e-06
+  },
+  "arch": "arm64",
+  "commit": "fc9f32586473b51f38358824c59516e0df423221",
+  "gate": {
+    "verdict": "pass",
+    "baseline": "results/arm64/20261219T091040Z.json",
+    "release_baseline": null,
+    "release_tag": "v1.0.0",
+    "comparisons": [
+      {
+        "against": "nightly",
+        "metric": "achieved_rps_median",
+        "base": 6299.9944444444445,
+        "value": 6299.977777777778,
+        "change": -0.0000026455049783609546,
+        "spread": 0.000005291009956866274,
+        "flagged": false
+      },
+      {
+        "against": "nightly",
+        "metric": "p99_us_median",
+        "base": 1734,
+        "value": 1691,
+        "change": -0.024798154555940023,
+        "spread": 0.05709342560553633,
+        "flagged": false
+      }
+    ],
+    "rerun_of": null
+  },
+  "hardware": {
+    "cpu_model": "implementer 0x41 part 0xd84",
+    "cpus": 4,
+    "memory_bytes": 16715857920,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-1020-azure",
+    "topology": [
+      {
+        "cpu": 0,
+        "core": 1,
+        "socket": 36,
+        "thread_siblings": "0"
+      },
+      {
+        "cpu": 1,
+        "core": 2,
+        "socket": 36,
+        "thread_siblings": "1"
+      },
+      {
+        "cpu": 2,
+        "core": 3,
+        "socket": 36,
+        "thread_siblings": "2"
+      },
+      {
+        "cpu": 3,
+        "core": 4,
+        "socket": 36,
+        "thread_siblings": "3"
+      }
+    ]
+  },
+  "invalid_reasons": [],
+  "latency_us": {
+    "p50": {
+      "median": 578,
+      "min": 576,
+      "max": 580,
+      "spread": 0.006920415224913495
+    },
+    "p99": {
+      "median": 1691,
+      "min": 1603,
+      "max": 1711,
+      "spread": 0.0638675340035482
+    },
+    "p99_9": {
+      "median": 2953,
+      "min": 2631,
+      "max": 3163,
+      "spread": 0.18015577378936676
+    }
+  },
+  "ref": "refs/heads/main",
+  "rps_per_vcpu": 6299.977777777778,
+  "run_url": "https://github.com/ankitbisht23/spillway/actions/runs/51030499794",
+  "runs": [
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6299.977777777778,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1133996,
+        "dropped": 4
+      },
+      "status": {
+        "2xx": 1133996
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 580,
+        "p99": 1603,
+        "p99_9": 2631,
+        "max": 6291
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd84",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    },
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6300,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1134000,
+        "dropped": 0
+      },
+      "status": {
+        "2xx": 1134000
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 576,
+        "p99": 1678,
+        "p99_9": 3163,
+        "max": 18431
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd84",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    },
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6299.972222222223,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1133995,
+        "dropped": 5
+      },
+      "status": {
+        "2xx": 1133995
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 578,
+        "p99": 1711,
+        "p99_9": 2905,
+        "max": 7655
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd84",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    },
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6299.972222222223,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1133995,
+        "dropped": 5
+      },
+      "status": {
+        "2xx": 1133995
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 580,
+        "p99": 1695,
+        "p99_9": 2953,
+        "max": 8415
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd84",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    },
+    {
+      "url": "http://gateway:8000/bytes/1024",
+      "protocol": "HTTP/1.1",
+      "target_rps": 6300,
+      "achieved_rps": 6300,
+      "valid": true,
+      "warmup_s": 30,
+      "duration_s": 180,
+      "requests": {
+        "scheduled": 1134000,
+        "sent": 1134000,
+        "dropped": 0
+      },
+      "status": {
+        "2xx": 1134000
+      },
+      "errors": {},
+      "latency_us": {
+        "p50": 578,
+        "p99": 1691,
+        "p99_9": 2955,
+        "max": 9471
+      },
+      "hardware": {
+        "cpu_model": "implementer 0x41 part 0xd84",
+        "goarch": "arm64",
+        "num_cpu": 2,
+        "gomaxprocs": 2
+      }
+    }
+  ],
+  "setup": {
+    "gateway_vcpus": 1,
+    "cpus": {
+      "gateway": "0",
+      "loadgen": "1-2",
+      "upstream": "3"
+    },
+    "url": "http://gateway:8000/bytes/1024",
+    "protocol": "HTTP/1.1",
+    "warmup": "30s",
+    "duration": "3m",
+    "access_log_sample_rate": 0.01,
+    "trace_sample_ratio": 0.01
+  },
+  "target_rps": 6300,
+  "timestamp": "2026-12-22T10:10:12Z",
+  "valid": true
+}
